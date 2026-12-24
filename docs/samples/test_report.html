@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <title id="head-title">test_report.html</title>
+      <style type="text/css">body {
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  /* do not increase min-width as some may use split screens */
+  min-width: 800px;
+  color: #999;
+}
+
+h1 {
+  font-size: 24px;
+  color: black;
+}
+
+h2 {
+  font-size: 16px;
+  color: black;
+}
+
+p {
+  color: black;
+}
+
+a {
+  color: #999;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+/******************************
+ * SUMMARY INFORMATION
+ ******************************/
+#environment td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  vertical-align: top;
+}
+#environment tr:nth-child(odd) {
+  background-color: #f6f6f6;
+}
+#environment ul {
+  margin: 0;
+  padding: 0 20px;
+}
+
+/******************************
+ * TEST RESULT COLORS
+ ******************************/
+span.passed,
+.passed .col-result {
+  color: green;
+}
+
+span.skipped,
+span.xfailed,
+span.rerun,
+.skipped .col-result,
+.xfailed .col-result,
+.rerun .col-result {
+  color: orange;
+}
+
+span.error,
+span.failed,
+span.xpassed,
+.error .col-result,
+.failed .col-result,
+.xpassed .col-result {
+  color: red;
+}
+
+.col-links__extra {
+  margin-right: 3px;
+}
+
+/******************************
+ * RESULTS TABLE
+ *
+ * 1. Table Layout
+ * 2. Extra
+ * 3. Sorting items
+ *
+ ******************************/
+/*------------------
+ * 1. Table Layout
+ *------------------*/
+#results-table {
+  border: 1px solid #e6e6e6;
+  color: #999;
+  font-size: 12px;
+  width: 100%;
+}
+#results-table th,
+#results-table td {
+  padding: 5px;
+  border: 1px solid #e6e6e6;
+  text-align: left;
+}
+#results-table th {
+  font-weight: bold;
+}
+
+/*------------------
+ * 2. Extra
+ *------------------*/
+.logwrapper {
+  max-height: 230px;
+  overflow-y: scroll;
+  background-color: #e6e6e6;
+}
+.logwrapper.expanded {
+  max-height: none;
+}
+.logwrapper.expanded .logexpander:after {
+  content: "collapse [-]";
+}
+.logwrapper .logexpander {
+  z-index: 1;
+  position: sticky;
+  top: 10px;
+  width: max-content;
+  border: 1px solid;
+  border-radius: 3px;
+  padding: 5px 7px;
+  margin: 10px 0 10px calc(100% - 80px);
+  cursor: pointer;
+  background-color: #e6e6e6;
+}
+.logwrapper .logexpander:after {
+  content: "expand [+]";
+}
+.logwrapper .logexpander:hover {
+  color: #000;
+  border-color: #000;
+}
+.logwrapper .log {
+  min-height: 40px;
+  position: relative;
+  top: -50px;
+  height: calc(100% + 50px);
+  border: 1px solid #e6e6e6;
+  color: black;
+  display: block;
+  font-family: "Courier New", Courier, monospace;
+  padding: 5px;
+  padding-right: 80px;
+  white-space: pre-wrap;
+}
+
+div.media {
+  border: 1px solid #e6e6e6;
+  float: right;
+  height: 240px;
+  margin: 0 5px;
+  overflow: hidden;
+  width: 320px;
+}
+
+.media-container {
+  display: grid;
+  grid-template-columns: 25px auto 25px;
+  align-items: center;
+  flex: 1 1;
+  overflow: hidden;
+  height: 200px;
+}
+
+.media-container--fullscreen {
+  grid-template-columns: 0px auto 0px;
+}
+
+.media-container__nav--right,
+.media-container__nav--left {
+  text-align: center;
+  cursor: pointer;
+}
+
+.media-container__viewport {
+  cursor: pointer;
+  text-align: center;
+  height: inherit;
+}
+.media-container__viewport img,
+.media-container__viewport video {
+  object-fit: cover;
+  width: 100%;
+  max-height: 100%;
+}
+
+.media__name,
+.media__counter {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  flex: 0 0 25px;
+  align-items: center;
+}
+
+.collapsible td:not(.col-links) {
+  cursor: pointer;
+}
+.collapsible td:not(.col-links):hover::after {
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+}
+
+.col-result {
+  width: 130px;
+}
+.col-result:hover::after {
+  content: " (hide details)";
+}
+
+.col-result.collapsed:hover::after {
+  content: " (show details)";
+}
+
+#environment-header h2:hover::after {
+  content: " (hide details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#environment-header.collapsed h2:hover::after {
+  content: " (show details)";
+  color: #bbb;
+  font-style: italic;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/*------------------
+ * 3. Sorting items
+ *------------------*/
+.sortable {
+  cursor: pointer;
+}
+.sortable.desc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: -12.5px;
+  border: 10px solid #4caf50;
+  border-bottom: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+.sortable.asc:after {
+  content: " ";
+  position: relative;
+  left: 5px;
+  bottom: 12.5px;
+  border: 10px solid #4caf50;
+  border-top: 0;
+  border-left-color: transparent;
+  border-right-color: transparent;
+}
+
+.hidden, .summary__reload__button.hidden {
+  display: none;
+}
+
+.summary__data {
+  flex: 0 0 550px;
+}
+.summary__reload {
+  flex: 1 1;
+  display: flex;
+  justify-content: center;
+}
+.summary__reload__button {
+  flex: 0 0 300px;
+  display: flex;
+  color: white;
+  font-weight: bold;
+  background-color: #4caf50;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.summary__reload__button:hover {
+  background-color: #46a049;
+}
+.summary__spacer {
+  flex: 0 0 550px;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+}
+
+.filters,
+.collapse {
+  display: flex;
+  align-items: center;
+}
+.filters button,
+.collapse button {
+  color: #999;
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.filters button:hover,
+.collapse button:hover {
+  color: #ccc;
+}
+
+.filter__label {
+  margin-right: 10px;
+}
+
+      </style>
+    
+  </head>
+  <body>
+    <h1 id="title">test_report.html</h1>
+    <p>Report generated on 24-Dec-2026 at 19:02:34 by <a href="https://pypi.python.org/pypi/pytest-html">pytest-html</a>
+        v4.2.0</p>
+    <div id="environment-header">
+      <h2>Environment</h2>
+    </div>
+    <table id="environment"></table>
+    <!-- TEMPLATES -->
+      <template id="template_environment_row">
+      <tr>
+        <td></td>
+        <td></td>
+      </tr>
+    </template>
+    <template id="template_results-table__body--empty">
+      <tbody class="results-table-row">
+        <tr id="not-found-message">
+          <td colspan="4">No results found. Check the filters.</td>
+        </tr>
+      </tbody>
+    </template>
+    <template id="template_results-table__tbody">
+      <tbody class="results-table-row">
+        <tr class="collapsible">
+        </tr>
+        <tr class="extras-row">
+          <td class="extra" colspan="4">
+            <div class="extraHTML"></div>
+            <div class="media">
+              <div class="media-container">
+                  <div class="media-container__nav--left">&lt;</div>
+                  <div class="media-container__viewport">
+                    <img src="" />
+                    <video controls>
+                      <source src="" type="video/mp4">
+                    </video>
+                  </div>
+                  <div class="media-container__nav--right">&gt;</div>
+                </div>
+                <div class="media__name"></div>
+                <div class="media__counter"></div>
+            </div>
+            <div class="logwrapper">
+              <div class="logexpander"></div>
+              <div class="log"></div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </template>
+    <!-- END TEMPLATES -->
+    <div class="summary">
+      <div class="summary__data">
+        <h2>Summary</h2>
+        <div class="additional-summary prefix">
+        </div>
+        <p class="run-count">63 tests took 00:00:15.</p>
+        <p class="filter">(Un)check the boxes to filter the results.</p>
+        <div class="summary__reload">
+          <div class="summary__reload__button hidden" onclick="location.reload()">
+            <div>There are still tests running. <br />Reload this page to get the latest results!</div>
+          </div>
+        </div>
+        <div class="summary__spacer"></div>
+        <div class="controls">
+          <div class="filters">
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="failed" disabled>
+            <span class="failed">0 Failed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="passed" >
+            <span class="passed">63 Passed,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="skipped" disabled>
+            <span class="skipped">0 Skipped,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xfailed" disabled>
+            <span class="xfailed">0 Expected failures,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="xpassed" disabled>
+            <span class="xpassed">0 Unexpected passes,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="error" disabled>
+            <span class="error">0 Errors,</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="rerun" disabled>
+            <span class="rerun">0 Reruns</span>
+            <input checked="true" class="filter" name="filter_checkbox" type="checkbox" data-test-result="retried" disabled>
+            <span class="retried">0 Retried,</span>
+          </div>
+          <div class="collapse">
+            <button id="show_all_details">Show all details</button>&nbsp;/&nbsp;<button id="hide_all_details">Hide all details</button>
+          </div>
+        </div>
+      </div>
+      <div class="additional-summary summary">
+      </div>
+      <div class="additional-summary postfix">
+      </div>
+    </div>
+    <table id="results-table">
+      <thead id="results-table-head">
+        <tr>
+          <th class="sortable" data-column-type="result">Result</th>
+          <th class="sortable" data-column-type="testId">Test</th>
+          <th class="sortable" data-column-type="duration">Duration</th>
+          <th>Links</th>
+        </tr>
+      </thead>
+    </table>
+  <footer>
+    <div id="data-container" data-jsonblob="{&#34;environment&#34;: {&#34;Python&#34;: &#34;3.12.3&#34;, &#34;Platform&#34;: &#34;Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39&#34;, &#34;Packages&#34;: {&#34;pytest&#34;: &#34;9.2.0&#34;, &#34;pluggy&#34;: &#34;1.7.0&#34;}, &#34;Plugins&#34;: {&#34;locust&#34;: &#34;2.48.0&#34;, &#34;html&#34;: &#34;4.2.0&#34;, &#34;metadata&#34;: &#34;3.1.1&#34;, &#34;platformdirs&#34;: &#34;4.13.0&#34;, &#34;anyio&#34;: &#34;4.16.0&#34;, &#34;cov&#34;: &#34;7.1.0&#34;}, &#34;JAVA_HOME&#34;: &#34;/usr/lib/jvm/java-21-openjdk-amd64&#34;}, &#34;tests&#34;: {&#34;tests/test_auth.py::test_register_hides_password&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_auth.py::test_register_hides_password&#34;, &#34;duration&#34;: &#34;00:00:03&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_auth.py::test_register_hides_password&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:03&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:21,721 INFO POST /api/auth/register 201 286.0ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 286.0ms\n\n&#34;}], &#34;tests/test_auth.py::test_login_and_profile&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_auth.py::test_login_and_profile&#34;, &#34;duration&#34;: &#34;567 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_auth.py::test_login_and_profile&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;567 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:22,005 INFO POST /api/auth/register 201 274.9ms\n2026-12-24 19:02:22,283 INFO POST /api/auth/login 200 274.1ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 274.9ms\nINFO     api:main.py:59 POST /api/auth/login 200 274.1ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:22,293 INFO GET /api/auth/profile 200 4.9ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 GET /api/auth/profile 200 4.9ms\n\n&#34;}], &#34;tests/test_auth.py::test_duplicate_registration&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_auth.py::test_duplicate_registration&#34;, &#34;duration&#34;: &#34;561 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_auth.py::test_duplicate_registration&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;561 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:22,574 INFO POST /api/auth/register 201 275.0ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 275.0ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:22,855 WARNING Database error: constraint violation\n2026-12-24 19:02:22,855 WARNING POST /api/auth/register 409 277.2ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:86 Database error: constraint violation\nWARNING  api:main.py:59 POST /api/auth/register 409 277.2ms\n\n&#34;}], &#34;tests/test_auth.py::test_invalid_login[email]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_auth.py::test_invalid_login[email]&#34;, &#34;duration&#34;: &#34;285 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_auth.py::test_invalid_login[email]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;285 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:23,135 INFO POST /api/auth/register 201 273.8ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 273.8ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:23,141 WARNING Authentication error: Invalid email or password\n2026-12-24 19:02:23,142 WARNING POST /api/auth/login 401 3.6ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:auth.py:40 Authentication error: Invalid email or password\nWARNING  api:main.py:59 POST /api/auth/login 401 3.6ms\n\n&#34;}], &#34;tests/test_auth.py::test_invalid_login[password]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_auth.py::test_invalid_login[password]&#34;, &#34;duration&#34;: &#34;557 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_auth.py::test_invalid_login[password]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;557 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:23,422 INFO POST /api/auth/register 201 274.6ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 274.6ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:23,699 WARNING Authentication error: Invalid email or password\n2026-12-24 19:02:23,700 WARNING POST /api/auth/login 401 274.3ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:auth.py:40 Authentication error: Invalid email or password\nWARNING  api:main.py:59 POST /api/auth/login 401 274.3ms\n\n&#34;}], &#34;tests/test_auth.py::test_invalid_token&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_auth.py::test_invalid_token&#34;, &#34;duration&#34;: &#34;6 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_auth.py::test_invalid_token&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;6 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:23,707 WARNING Authentication error: Invalid or expired token\n2026-12-24 19:02:23,708 WARNING GET /api/auth/profile 401 1.9ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:auth.py:40 Authentication error: Invalid or expired token\nWARNING  api:main.py:59 GET /api/auth/profile 401 1.9ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_product_limits[changes0-422]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_product_limits[changes0-422]&#34;, &#34;duration&#34;: &#34;304 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_product_limits[changes0-422]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;304 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:23,987 INFO POST /api/auth/login 200 272.9ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/login 200 272.9ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,014 WARNING POST /api/products 422 21.9ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/products 422 21.9ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_product_limits[changes1-422]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_product_limits[changes1-422]&#34;, &#34;duration&#34;: &#34;9 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_product_limits[changes1-422]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;9 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,024 WARNING POST /api/products 422 4.0ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/products 422 4.0ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_product_limits[changes2-201]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_product_limits[changes2-201]&#34;, &#34;duration&#34;: &#34;15 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_product_limits[changes2-201]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;15 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,040 INFO POST /api/products 201 10.9ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 POST /api/products 201 10.9ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_product_limits[changes3-422]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_product_limits[changes3-422]&#34;, &#34;duration&#34;: &#34;8 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_product_limits[changes3-422]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;8 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,050 WARNING POST /api/products 422 3.9ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/products 422 3.9ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_product_limits[changes4-422]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_product_limits[changes4-422]&#34;, &#34;duration&#34;: &#34;8 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_product_limits[changes4-422]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;8 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,059 WARNING POST /api/products 422 3.8ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/products 422 3.8ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_product_limits[changes5-422]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_product_limits[changes5-422]&#34;, &#34;duration&#34;: &#34;8 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_product_limits[changes5-422]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;8 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,069 WARNING POST /api/products 422 4.0ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/products 422 4.0ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_product_limits[changes6-201]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_product_limits[changes6-201]&#34;, &#34;duration&#34;: &#34;13 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_product_limits[changes6-201]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;13 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,082 INFO POST /api/products 201 8.2ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 POST /api/products 201 8.2ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_product_limits[changes7-422]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_product_limits[changes7-422]&#34;, &#34;duration&#34;: &#34;8 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_product_limits[changes7-422]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;8 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,092 WARNING POST /api/products 422 4.0ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/products 422 4.0ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_product_limits[changes8-201]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_product_limits[changes8-201]&#34;, &#34;duration&#34;: &#34;12 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_product_limits[changes8-201]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;12 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,105 INFO POST /api/products 201 7.7ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 POST /api/products 201 7.7ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_product_limits[changes9-422]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_product_limits[changes9-422]&#34;, &#34;duration&#34;: &#34;8 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_product_limits[changes9-422]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;8 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,115 WARNING POST /api/products 422 4.1ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/products 422 4.1ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_product_limits[changes10-422]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_product_limits[changes10-422]&#34;, &#34;duration&#34;: &#34;9 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_product_limits[changes10-422]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;9 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,125 WARNING POST /api/products 422 4.7ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/products 422 4.7ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_password_length[7-422]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_password_length[7-422]&#34;, &#34;duration&#34;: &#34;7 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_password_length[7-422]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;7 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,134 WARNING POST /api/auth/register 422 2.0ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/auth/register 422 2.0ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_password_length[8-201]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_password_length[8-201]&#34;, &#34;duration&#34;: &#34;279 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_password_length[8-201]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;279 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,413 INFO POST /api/auth/register 201 273.2ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 273.2ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_password_length[72-201]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_password_length[72-201]&#34;, &#34;duration&#34;: &#34;279 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_password_length[72-201]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;279 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,694 INFO POST /api/auth/register 201 274.0ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 274.0ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_password_length[73-422]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_password_length[73-422]&#34;, &#34;duration&#34;: &#34;7 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_password_length[73-422]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;7 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:24,702 WARNING POST /api/auth/register 422 2.1ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/auth/register 422 2.1ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_order_quantity[0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_order_quantity[0]&#34;, &#34;duration&#34;: &#34;592 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_order_quantity[0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;592 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:24,980 INFO POST /api/auth/register 201 272.5ms\n2026-12-24 19:02:25,257 INFO POST /api/auth/login 200 272.6ms\n2026-12-24 19:02:25,267 INFO POST /api/products 201 6.8ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 272.5ms\nINFO     api:main.py:59 POST /api/auth/login 200 272.6ms\nINFO     api:main.py:59 POST /api/products 201 6.8ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:25,285 WARNING POST /api/orders 422 13.0ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/orders 422 13.0ms\n\n--------------------------- Captured stderr teardown ---------------------------\n2026-12-24 19:02:25,296 INFO DELETE /api/products/4 200 7.3ms\n\n---------------------------- Captured log teardown -----------------------------\nINFO     api:main.py:59 DELETE /api/products/4 200 7.3ms&#34;}], &#34;tests/test_boundary_cases.py::test_order_quantity[-1]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_order_quantity[-1]&#34;, &#34;duration&#34;: &#34;587 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_order_quantity[-1]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;587 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:25,576 INFO POST /api/auth/register 201 274.3ms\n2026-12-24 19:02:25,853 INFO POST /api/auth/login 200 273.2ms\n2026-12-24 19:02:25,864 INFO POST /api/products 201 7.7ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 274.3ms\nINFO     api:main.py:59 POST /api/auth/login 200 273.2ms\nINFO     api:main.py:59 POST /api/products 201 7.7ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:25,873 WARNING POST /api/orders 422 3.7ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/orders 422 3.7ms\n\n--------------------------- Captured stderr teardown ---------------------------\n2026-12-24 19:02:25,884 INFO DELETE /api/products/4 200 7.4ms\n\n---------------------------- Captured log teardown -----------------------------\nINFO     api:main.py:59 DELETE /api/products/4 200 7.4ms&#34;}], &#34;tests/test_boundary_cases.py::test_order_quantity[1001]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_order_quantity[1001]&#34;, &#34;duration&#34;: &#34;593 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_order_quantity[1001]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;593 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:26,177 INFO POST /api/auth/register 201 283.5ms\n2026-12-24 19:02:26,453 INFO POST /api/auth/login 200 271.9ms\n2026-12-24 19:02:26,464 INFO POST /api/products 201 7.6ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 283.5ms\nINFO     api:main.py:59 POST /api/auth/login 200 271.9ms\nINFO     api:main.py:59 POST /api/products 201 7.6ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:26,473 WARNING POST /api/orders 422 3.4ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/orders 422 3.4ms\n\n--------------------------- Captured stderr teardown ---------------------------\n2026-12-24 19:02:26,482 INFO DELETE /api/products/4 200 5.7ms\n\n---------------------------- Captured log teardown -----------------------------\nINFO     api:main.py:59 DELETE /api/products/4 200 5.7ms&#34;}], &#34;tests/test_boundary_cases.py::test_order_quantity[1000000000000000000000000000000]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_order_quantity[1000000000000000000000000000000]&#34;, &#34;duration&#34;: &#34;582 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_order_quantity[1000000000000000000000000000000]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;582 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:26,761 INFO POST /api/auth/register 201 273.8ms\n2026-12-24 19:02:27,038 INFO POST /api/auth/login 200 272.7ms\n2026-12-24 19:02:27,049 INFO POST /api/products 201 7.5ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 273.8ms\nINFO     api:main.py:59 POST /api/auth/login 200 272.7ms\nINFO     api:main.py:59 POST /api/products 201 7.5ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,057 WARNING POST /api/orders 422 3.5ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/orders 422 3.5ms\n\n--------------------------- Captured stderr teardown ---------------------------\n2026-12-24 19:02:27,066 INFO DELETE /api/products/4 200 5.4ms\n\n---------------------------- Captured log teardown -----------------------------\nINFO     api:main.py:59 DELETE /api/products/4 200 5.4ms&#34;}], &#34;tests/test_boundary_cases.py::test_pagination[skip=-1]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_pagination[skip=-1]&#34;, &#34;duration&#34;: &#34;7 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_pagination[skip=-1]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;7 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,074 WARNING GET /api/products 422 1.9ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 GET /api/products 422 1.9ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_pagination[limit=0]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_pagination[limit=0]&#34;, &#34;duration&#34;: &#34;6 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_pagination[limit=0]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;6 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,081 WARNING GET /api/products 422 1.6ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 GET /api/products 422 1.6ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_pagination[limit=101]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_pagination[limit=101]&#34;, &#34;duration&#34;: &#34;6 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_pagination[limit=101]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;6 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,089 WARNING GET /api/products 422 1.5ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 GET /api/products 422 1.5ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_pagination[limit=abc]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_pagination[limit=abc]&#34;, &#34;duration&#34;: &#34;6 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_pagination[limit=abc]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;6 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,096 WARNING GET /api/products 422 1.6ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 GET /api/products 422 1.6ms\n\n&#34;}], &#34;tests/test_boundary_cases.py::test_pagination[skip=1000000000000000000000000000000]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_boundary_cases.py::test_pagination[skip=1000000000000000000000000000000]&#34;, &#34;duration&#34;: &#34;7 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_boundary_cases.py::test_pagination[skip=1000000000000000000000000000000]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;7 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,105 WARNING GET /api/products 422 1.9ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 GET /api/products 422 1.9ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_bad_registration[empty]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_bad_registration[empty]&#34;, &#34;duration&#34;: &#34;7 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_bad_registration[empty]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;7 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,113 WARNING POST /api/auth/register 422 1.8ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/auth/register 422 1.8ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_bad_registration[missing]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_bad_registration[missing]&#34;, &#34;duration&#34;: &#34;7 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_bad_registration[missing]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;7 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,121 WARNING POST /api/auth/register 422 2.4ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/auth/register 422 2.4ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_bad_registration[bad-email]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_bad_registration[bad-email]&#34;, &#34;duration&#34;: &#34;6 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_bad_registration[bad-email]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;6 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,129 WARNING POST /api/auth/register 422 2.1ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/auth/register 422 2.1ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_bad_registration[bad-type]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_bad_registration[bad-type]&#34;, &#34;duration&#34;: &#34;6 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_bad_registration[bad-type]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;6 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,137 WARNING POST /api/auth/register 422 2.3ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/auth/register 422 2.3ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_bad_registration[role-injection]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_bad_registration[role-injection]&#34;, &#34;duration&#34;: &#34;6 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_bad_registration[role-injection]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;6 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,145 WARNING POST /api/auth/register 422 2.2ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/auth/register 422 2.2ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_bad_product[string-price]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_bad_product[string-price]&#34;, &#34;duration&#34;: &#34;8 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_bad_product[string-price]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;8 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,154 WARNING POST /api/products 422 4.1ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/products 422 4.1ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_bad_product[float-stock]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_bad_product[float-stock]&#34;, &#34;duration&#34;: &#34;8 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_bad_product[float-stock]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;8 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,163 WARNING POST /api/products 422 3.9ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/products 422 3.9ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_bad_product[empty]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_bad_product[empty]&#34;, &#34;duration&#34;: &#34;7 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_bad_product[empty]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;7 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,172 WARNING POST /api/products 422 3.9ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/products 422 3.9ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_invalid_ids[abc-422-users]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_invalid_ids[abc-422-users]&#34;, &#34;duration&#34;: &#34;7 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_invalid_ids[abc-422-users]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;7 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,181 WARNING GET /api/users/abc 422 3.6ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 GET /api/users/abc 422 3.6ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_invalid_ids[abc-422-products]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_invalid_ids[abc-422-products]&#34;, &#34;duration&#34;: &#34;6 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_invalid_ids[abc-422-products]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;6 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,188 WARNING GET /api/products/abc 422 1.7ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 GET /api/products/abc 422 1.7ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_invalid_ids[abc-422-orders]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_invalid_ids[abc-422-orders]&#34;, &#34;duration&#34;: &#34;7 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_invalid_ids[abc-422-orders]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;7 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,197 WARNING GET /api/orders/abc 422 3.4ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 GET /api/orders/abc 422 3.4ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_invalid_ids[999999-404-users]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_invalid_ids[999999-404-users]&#34;, &#34;duration&#34;: &#34;8 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_invalid_ids[999999-404-users]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;8 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,206 WARNING GET /api/users/999999 404 4.2ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 GET /api/users/999999 404 4.2ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_invalid_ids[999999-404-products]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_invalid_ids[999999-404-products]&#34;, &#34;duration&#34;: &#34;6 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_invalid_ids[999999-404-products]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;6 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,214 WARNING GET /api/products/999999 404 2.7ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 GET /api/products/999999 404 2.7ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_invalid_ids[999999-404-orders]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_invalid_ids[999999-404-orders]&#34;, &#34;duration&#34;: &#34;10 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_invalid_ids[999999-404-orders]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;10 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,225 WARNING GET /api/orders/999999 404 5.8ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 GET /api/orders/999999 404 5.8ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_unauthorized[/api/auth/profile]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_unauthorized[/api/auth/profile]&#34;, &#34;duration&#34;: &#34;6 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_unauthorized[/api/auth/profile]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;6 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,232 WARNING Authentication error: Authentication required\n2026-12-24 19:02:27,232 WARNING GET /api/auth/profile 401 1.8ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:auth.py:40 Authentication error: Authentication required\nWARNING  api:main.py:59 GET /api/auth/profile 401 1.8ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_unauthorized[/api/users]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_unauthorized[/api/users]&#34;, &#34;duration&#34;: &#34;7 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_unauthorized[/api/users]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;7 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,239 WARNING Authentication error: Authentication required\n2026-12-24 19:02:27,240 WARNING GET /api/users 401 2.2ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:auth.py:40 Authentication error: Authentication required\nWARNING  api:main.py:59 GET /api/users 401 2.2ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_unauthorized[/api/orders]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_unauthorized[/api/orders]&#34;, &#34;duration&#34;: &#34;7 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_unauthorized[/api/orders]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;7 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,248 WARNING Authentication error: Authentication required\n2026-12-24 19:02:27,249 WARNING GET /api/orders 401 2.4ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:auth.py:40 Authentication error: Authentication required\nWARNING  api:main.py:59 GET /api/orders 401 2.4ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_invalid_method[PATCH-/api/products]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_invalid_method[PATCH-/api/products]&#34;, &#34;duration&#34;: &#34;5 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_invalid_method[PATCH-/api/products]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;5 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,255 WARNING PATCH /api/products 405 0.7ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 PATCH /api/products 405 0.7ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_invalid_method[DELETE-/api/auth/login]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_invalid_method[DELETE-/api/auth/login]&#34;, &#34;duration&#34;: &#34;5 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_invalid_method[DELETE-/api/auth/login]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;5 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,262 WARNING DELETE /api/auth/login 405 0.6ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 DELETE /api/auth/login 405 0.6ms\n\n&#34;}], &#34;tests/test_negative_cases.py::test_malformed_json&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_negative_cases.py::test_malformed_json&#34;, &#34;duration&#34;: &#34;5 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_negative_cases.py::test_malformed_json&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;5 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,268 WARNING POST /api/auth/login 422 0.9ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/auth/login 422 0.9ms\n\n&#34;}], &#34;tests/test_orders.py::test_create_order&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_orders.py::test_create_order&#34;, &#34;duration&#34;: &#34;614 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_orders.py::test_create_order&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;614 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:27,549 INFO POST /api/auth/register 201 275.0ms\n2026-12-24 19:02:27,826 INFO POST /api/auth/login 200 273.1ms\n2026-12-24 19:02:27,837 INFO POST /api/products 201 7.0ms\n2026-12-24 19:02:27,852 INFO POST /api/orders 201 11.9ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 275.0ms\nINFO     api:main.py:59 POST /api/auth/login 200 273.1ms\nINFO     api:main.py:59 POST /api/products 201 7.0ms\nINFO     api:main.py:59 POST /api/orders 201 11.9ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:27,859 INFO GET /api/products/4 200 2.8ms\n2026-12-24 19:02:27,867 INFO GET /api/orders/1 200 5.3ms\n2026-12-24 19:02:27,876 INFO GET /api/orders 200 5.7ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 GET /api/products/4 200 2.8ms\nINFO     api:main.py:59 GET /api/orders/1 200 5.3ms\nINFO     api:main.py:59 GET /api/orders 200 5.7ms\n\n--------------------------- Captured stderr teardown ---------------------------\n2026-12-24 19:02:27,884 WARNING Database error: constraint violation\n2026-12-24 19:02:27,885 WARNING DELETE /api/products/4 409 5.0ms\n\n---------------------------- Captured log teardown -----------------------------\nWARNING  api:main.py:86 Database error: constraint violation\nWARNING  api:main.py:59 DELETE /api/products/4 409 5.0ms&#34;}], &#34;tests/test_orders.py::test_cancel_or_delete_restocks[PUT]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_orders.py::test_cancel_or_delete_restocks[PUT]&#34;, &#34;duration&#34;: &#34;613 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_orders.py::test_cancel_or_delete_restocks[PUT]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;613 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:28,165 INFO POST /api/auth/register 201 275.1ms\n2026-12-24 19:02:28,444 INFO POST /api/auth/login 200 275.1ms\n2026-12-24 19:02:28,455 INFO POST /api/products 201 7.0ms\n2026-12-24 19:02:28,469 INFO POST /api/orders 201 9.0ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 275.1ms\nINFO     api:main.py:59 POST /api/auth/login 200 275.1ms\nINFO     api:main.py:59 POST /api/products 201 7.0ms\nINFO     api:main.py:59 POST /api/orders 201 9.0ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:28,485 INFO PUT /api/orders/2 200 11.4ms\n2026-12-24 19:02:28,491 INFO GET /api/products/5 200 3.1ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 PUT /api/orders/2 200 11.4ms\nINFO     api:main.py:59 GET /api/products/5 200 3.1ms\n\n--------------------------- Captured stderr teardown ---------------------------\n2026-12-24 19:02:28,500 WARNING Database error: constraint violation\n2026-12-24 19:02:28,500 WARNING DELETE /api/products/5 409 5.2ms\n\n---------------------------- Captured log teardown -----------------------------\nWARNING  api:main.py:86 Database error: constraint violation\nWARNING  api:main.py:59 DELETE /api/products/5 409 5.2ms&#34;}], &#34;tests/test_orders.py::test_cancel_or_delete_restocks[DELETE]&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_orders.py::test_cancel_or_delete_restocks[DELETE]&#34;, &#34;duration&#34;: &#34;676 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_orders.py::test_cancel_or_delete_restocks[DELETE]&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;676 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:28,786 INFO POST /api/auth/register 201 280.8ms\n2026-12-24 19:02:29,065 INFO POST /api/auth/login 200 274.2ms\n2026-12-24 19:02:29,075 INFO POST /api/products 201 6.6ms\n2026-12-24 19:02:29,150 INFO POST /api/orders 201 72.0ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 280.8ms\nINFO     api:main.py:59 POST /api/auth/login 200 274.2ms\nINFO     api:main.py:59 POST /api/products 201 6.6ms\nINFO     api:main.py:59 POST /api/orders 201 72.0ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:29,163 INFO DELETE /api/orders/3 200 8.8ms\n2026-12-24 19:02:29,169 INFO GET /api/products/6 200 2.7ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 DELETE /api/orders/3 200 8.8ms\nINFO     api:main.py:59 GET /api/products/6 200 2.7ms\n\n--------------------------- Captured stderr teardown ---------------------------\n2026-12-24 19:02:29,178 INFO DELETE /api/products/6 200 5.7ms\n\n---------------------------- Captured log teardown -----------------------------\nINFO     api:main.py:59 DELETE /api/products/6 200 5.7ms&#34;}], &#34;tests/test_orders.py::test_shipping_rules&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_orders.py::test_shipping_rules&#34;, &#34;duration&#34;: &#34;608 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_orders.py::test_shipping_rules&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;608 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:29,457 INFO POST /api/auth/register 201 273.6ms\n2026-12-24 19:02:29,733 INFO POST /api/auth/login 200 271.4ms\n2026-12-24 19:02:29,743 INFO POST /api/products 201 6.7ms\n2026-12-24 19:02:29,755 INFO POST /api/orders 201 8.2ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 273.6ms\nINFO     api:main.py:59 POST /api/auth/login 200 271.4ms\nINFO     api:main.py:59 POST /api/products 201 6.7ms\nINFO     api:main.py:59 POST /api/orders 201 8.2ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:29,763 WARNING PUT /api/orders/3 403 4.6ms\n2026-12-24 19:02:29,773 INFO PUT /api/orders/3 200 7.2ms\n2026-12-24 19:02:29,780 WARNING DELETE /api/orders/3 409 3.9ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 PUT /api/orders/3 403 4.6ms\nINFO     api:main.py:59 PUT /api/orders/3 200 7.2ms\nWARNING  api:main.py:59 DELETE /api/orders/3 409 3.9ms\n\n--------------------------- Captured stderr teardown ---------------------------\n2026-12-24 19:02:29,788 WARNING Database error: constraint violation\n2026-12-24 19:02:29,788 WARNING DELETE /api/products/6 409 4.8ms\n\n---------------------------- Captured log teardown -----------------------------\nWARNING  api:main.py:86 Database error: constraint violation\nWARNING  api:main.py:59 DELETE /api/products/6 409 4.8ms&#34;}], &#34;tests/test_orders.py::test_insufficient_stock&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_orders.py::test_insufficient_stock&#34;, &#34;duration&#34;: &#34;581 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_orders.py::test_insufficient_stock&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;581 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:30,067 INFO POST /api/auth/register 201 273.4ms\n2026-12-24 19:02:30,342 INFO POST /api/auth/login 200 271.4ms\n2026-12-24 19:02:30,352 INFO POST /api/products 201 6.6ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 273.4ms\nINFO     api:main.py:59 POST /api/auth/login 200 271.4ms\nINFO     api:main.py:59 POST /api/products 201 6.6ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:30,362 WARNING POST /api/orders 409 5.3ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/orders 409 5.3ms\n\n--------------------------- Captured stderr teardown ---------------------------\n2026-12-24 19:02:30,371 INFO DELETE /api/products/7 200 5.3ms\n\n---------------------------- Captured log teardown -----------------------------\nINFO     api:main.py:59 DELETE /api/products/7 200 5.3ms&#34;}], &#34;tests/test_orders.py::test_other_user_cannot_read&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_orders.py::test_other_user_cannot_read&#34;, &#34;duration&#34;: &#34;00:00:01&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_orders.py::test_other_user_cannot_read&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;00:00:01&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:30,650 INFO POST /api/auth/register 201 273.5ms\n2026-12-24 19:02:30,927 INFO POST /api/auth/login 200 272.7ms\n2026-12-24 19:02:30,937 INFO POST /api/products 201 6.8ms\n2026-12-24 19:02:30,949 INFO POST /api/orders 201 7.6ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 273.5ms\nINFO     api:main.py:59 POST /api/auth/login 200 272.7ms\nINFO     api:main.py:59 POST /api/products 201 6.8ms\nINFO     api:main.py:59 POST /api/orders 201 7.6ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:31,229 INFO POST /api/users 201 276.1ms\n2026-12-24 19:02:31,505 INFO POST /api/auth/login 200 271.7ms\n2026-12-24 19:02:31,513 WARNING GET /api/orders/4 403 4.5ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 POST /api/users 201 276.1ms\nINFO     api:main.py:59 POST /api/auth/login 200 271.7ms\nWARNING  api:main.py:59 GET /api/orders/4 403 4.5ms\n\n--------------------------- Captured stderr teardown ---------------------------\n2026-12-24 19:02:31,522 WARNING Database error: constraint violation\n2026-12-24 19:02:31,522 WARNING DELETE /api/products/7 409 5.2ms\n\n---------------------------- Captured log teardown -----------------------------\nWARNING  api:main.py:86 Database error: constraint violation\nWARNING  api:main.py:59 DELETE /api/products/7 409 5.2ms&#34;}], &#34;tests/test_products.py::test_read_products&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_products.py::test_read_products&#34;, &#34;duration&#34;: &#34;36 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_products.py::test_read_products&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;36 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:31,534 INFO POST /api/products 201 6.9ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/products 201 6.9ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:31,543 INFO GET /api/products/8 200 4.0ms\n2026-12-24 19:02:31,551 INFO GET /api/products 200 5.5ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 GET /api/products/8 200 4.0ms\nINFO     api:main.py:59 GET /api/products 200 5.5ms\n\n--------------------------- Captured stderr teardown ---------------------------\n2026-12-24 19:02:31,561 INFO DELETE /api/products/8 200 5.3ms\n\n---------------------------- Captured log teardown -----------------------------\nINFO     api:main.py:59 DELETE /api/products/8 200 5.3ms&#34;}], &#34;tests/test_products.py::test_update_and_delete&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_products.py::test_update_and_delete&#34;, &#34;duration&#34;: &#34;43 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_products.py::test_update_and_delete&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;43 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:31,572 INFO POST /api/products 201 6.6ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/products 201 6.6ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:31,584 INFO PUT /api/products/8 200 8.3ms\n2026-12-24 19:02:31,593 INFO DELETE /api/products/8 200 5.8ms\n2026-12-24 19:02:31,599 WARNING GET /api/products/8 404 2.5ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 PUT /api/products/8 200 8.3ms\nINFO     api:main.py:59 DELETE /api/products/8 200 5.8ms\nWARNING  api:main.py:59 GET /api/products/8 404 2.5ms\n\n--------------------------- Captured stderr teardown ---------------------------\n2026-12-24 19:02:31,606 WARNING DELETE /api/products/8 404 4.1ms\n\n---------------------------- Captured log teardown -----------------------------\nWARNING  api:main.py:59 DELETE /api/products/8 404 4.1ms&#34;}], &#34;tests/test_products.py::test_user_cannot_create&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_products.py::test_user_cannot_create&#34;, &#34;duration&#34;: &#34;562 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_products.py::test_user_cannot_create&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;562 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:31,884 INFO POST /api/auth/register 201 272.8ms\n2026-12-24 19:02:32,160 INFO POST /api/auth/login 200 272.5ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 272.8ms\nINFO     api:main.py:59 POST /api/auth/login 200 272.5ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:32,169 WARNING POST /api/products 403 3.9ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 POST /api/products 403 3.9ms\n\n&#34;}], &#34;tests/test_users.py::test_admin_user_lifecycle&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_users.py::test_admin_user_lifecycle&#34;, &#34;duration&#34;: &#34;314 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_users.py::test_admin_user_lifecycle&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;314 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:32,450 INFO POST /api/users 201 275.0ms\n2026-12-24 19:02:32,457 INFO GET /api/users/21 200 4.4ms\n2026-12-24 19:02:32,469 INFO PUT /api/users/21 200 8.5ms\n2026-12-24 19:02:32,478 INFO DELETE /api/users/21 200 6.1ms\n2026-12-24 19:02:32,485 WARNING GET /api/users/21 404 4.4ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 POST /api/users 201 275.0ms\nINFO     api:main.py:59 GET /api/users/21 200 4.4ms\nINFO     api:main.py:59 PUT /api/users/21 200 8.5ms\nINFO     api:main.py:59 DELETE /api/users/21 200 6.1ms\nWARNING  api:main.py:59 GET /api/users/21 404 4.4ms\n\n&#34;}], &#34;tests/test_users.py::test_list_users&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_users.py::test_list_users&#34;, &#34;duration&#34;: &#34;294 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_users.py::test_list_users&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;294 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:32,766 INFO POST /api/auth/register 201 275.3ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 275.3ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:32,780 INFO GET /api/users 200 9.8ms\n\n------------------------------ Captured log call -------------------------------\nINFO     api:main.py:59 GET /api/users 200 9.8ms\n\n&#34;}], &#34;tests/test_users.py::test_user_cannot_read_others&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_users.py::test_user_cannot_read_others&#34;, &#34;duration&#34;: &#34;575 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_users.py::test_user_cannot_read_others&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;575 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:33,063 INFO POST /api/auth/register 201 276.8ms\n2026-12-24 19:02:33,343 INFO POST /api/auth/login 200 275.9ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 276.8ms\nINFO     api:main.py:59 POST /api/auth/login 200 275.9ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:33,351 WARNING GET /api/users/1021 403 3.7ms\n2026-12-24 19:02:33,357 WARNING GET /api/users 403 3.1ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:59 GET /api/users/1021 403 3.7ms\nWARNING  api:main.py:59 GET /api/users 403 3.1ms\n\n&#34;}], &#34;tests/test_users.py::test_cannot_delete_user_with_orders&#34;: [{&#34;extras&#34;: [], &#34;result&#34;: &#34;Passed&#34;, &#34;testId&#34;: &#34;tests/test_users.py::test_cannot_delete_user_with_orders&#34;, &#34;duration&#34;: &#34;793 ms&#34;, &#34;resultsTableRow&#34;: [&#34;&lt;td class=\&#34;col-result\&#34;&gt;Passed&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-testId\&#34;&gt;tests/test_users.py::test_cannot_delete_user_with_orders&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-duration\&#34;&gt;793 ms&lt;/td&gt;&#34;, &#34;&lt;td class=\&#34;col-links\&#34;&gt;&lt;/td&gt;&#34;], &#34;log&#34;: &#34;---------------------------- Captured stderr setup -----------------------------\n2026-12-24 19:02:33,638 INFO POST /api/auth/register 201 275.0ms\n2026-12-24 19:02:33,915 INFO POST /api/auth/login 200 272.3ms\n2026-12-24 19:02:33,926 INFO POST /api/products 201 6.6ms\n2026-12-24 19:02:33,938 INFO POST /api/orders 201 8.4ms\n\n------------------------------ Captured log setup ------------------------------\nINFO     api:main.py:59 POST /api/auth/register 201 275.0ms\nINFO     api:main.py:59 POST /api/auth/login 200 272.3ms\nINFO     api:main.py:59 POST /api/products 201 6.6ms\nINFO     api:main.py:59 POST /api/orders 201 8.4ms\n\n----------------------------- Captured stderr call -----------------------------\n2026-12-24 19:02:33,946 WARNING Database error: constraint violation\n2026-12-24 19:02:33,947 WARNING DELETE /api/users/23 409 5.0ms\n\n------------------------------ Captured log call -------------------------------\nWARNING  api:main.py:86 Database error: constraint violation\nWARNING  api:main.py:59 DELETE /api/users/23 409 5.0ms\n\n--------------------------- Captured stderr teardown ---------------------------\n2026-12-24 19:02:33,954 WARNING Database error: constraint violation\n2026-12-24 19:02:33,955 WARNING DELETE /api/products/8 409 5.0ms\n\n---------------------------- Captured log teardown -----------------------------\nWARNING  api:main.py:86 Database error: constraint violation\nWARNING  api:main.py:59 DELETE /api/products/8 409 5.0ms&#34;}]}, &#34;renderCollapsed&#34;: [&#34;passed&#34;], &#34;initialSort&#34;: &#34;result&#34;, &#34;title&#34;: &#34;test_report.html&#34;}"></div>
+    <script>
+      (function(){function r(e,n,t){function o(i,f){if(!n[i]){if(!e[i]){var c="function"==typeof require&&require;if(!f&&c)return c(i,!0);if(u)return u(i,!0);var a=new Error("Cannot find module '"+i+"'");throw a.code="MODULE_NOT_FOUND",a}var p=n[i]={exports:{}};e[i][0].call(p.exports,function(r){var n=e[i][1][r];return o(n||r)},p,p.exports,r,e,n,t)}return n[i].exports}for(var u="function"==typeof require&&require,i=0;i<t.length;i++)o(t[i]);return o}return r})()({1:[function(require,module,exports){
+const { getCollapsedCategory, setCollapsedIds } = require('./storage.js')
+
+class DataManager {
+    setManager(data) {
+        const collapsedCategories = [...getCollapsedCategory(data.renderCollapsed)]
+        const collapsedIds = []
+        const tests = Object.values(data.tests).flat().map((test, index) => {
+            const collapsed = collapsedCategories.includes(test.result.toLowerCase())
+            const id = `test_${index}`
+            if (collapsed) {
+                collapsedIds.push(id)
+            }
+            return {
+                ...test,
+                id,
+                collapsed,
+            }
+        })
+        const dataBlob = { ...data, tests }
+        this.data = { ...dataBlob }
+        this.renderData = { ...dataBlob }
+        setCollapsedIds(collapsedIds)
+    }
+
+    get allData() {
+        return { ...this.data }
+    }
+
+    resetRender() {
+        this.renderData = { ...this.data }
+    }
+
+    setRender(data) {
+        this.renderData.tests = [...data]
+    }
+
+    toggleCollapsedItem(id) {
+        this.renderData.tests = this.renderData.tests.map((test) =>
+            test.id === id ? { ...test, collapsed: !test.collapsed } : test,
+        )
+    }
+
+    set allCollapsed(collapsed) {
+        this.renderData = { ...this.renderData, tests: [...this.renderData.tests.map((test) => (
+            { ...test, collapsed }
+        ))] }
+    }
+
+    get testSubset() {
+        return [...this.renderData.tests]
+    }
+
+    get environment() {
+        return this.renderData.environment
+    }
+
+    get initialSort() {
+        return this.data.initialSort
+    }
+}
+
+module.exports = {
+    manager: new DataManager(),
+}
+
+},{"./storage.js":8}],2:[function(require,module,exports){
+const mediaViewer = require('./mediaviewer.js')
+const templateEnvRow = document.getElementById('template_environment_row')
+const templateResult = document.getElementById('template_results-table__tbody')
+
+function htmlToElements(html) {
+    const temp = document.createElement('template')
+    temp.innerHTML = html
+    return temp.content.childNodes
+}
+
+const find = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return elem.querySelector(selector)
+}
+
+const findAll = (selector, elem) => {
+    if (!elem) {
+        elem = document
+    }
+    return [...elem.querySelectorAll(selector)]
+}
+
+const dom = {
+    getStaticRow: (key, value) => {
+        const envRow = templateEnvRow.content.cloneNode(true)
+        const isObj = typeof value === 'object' && value !== null
+        const values = isObj ? Object.keys(value).map((k) => `${k}: ${value[k]}`) : null
+
+        const valuesElement = htmlToElements(
+            values ? `<ul>${values.map((val) => `<li>${val}</li>`).join('')}<ul>` : `<div>${value}</div>`)[0]
+        const td = findAll('td', envRow)
+        td[0].textContent = key
+        td[1].appendChild(valuesElement)
+
+        return envRow
+    },
+    getResultTBody: ({ testId, id, log, extras, resultsTableRow, tableHtml, result, collapsed }) => {
+        const resultBody = templateResult.content.cloneNode(true)
+        resultBody.querySelector('tbody').classList.add(result.toLowerCase())
+        resultBody.querySelector('tbody').id = testId
+        resultBody.querySelector('.collapsible').dataset.id = id
+
+        resultsTableRow.forEach((html) => {
+            const t = document.createElement('template')
+            t.innerHTML = html
+            resultBody.querySelector('.collapsible').appendChild(t.content)
+        })
+
+        if (log) {
+            // Wrap lines starting with "E" with span.error to color those lines red
+            const wrappedLog = log.replace(/^E.*$/gm, (match) => `<span class="error">${match}</span>`)
+            resultBody.querySelector('.log').innerHTML = wrappedLog
+        } else {
+            resultBody.querySelector('.log').remove()
+        }
+
+        if (collapsed) {
+            resultBody.querySelector('.collapsible > .col-result')?.classList.add('collapsed')
+            resultBody.querySelector('.extras-row').classList.add('hidden')
+        } else {
+            resultBody.querySelector('.collapsible > .col-result')?.classList.remove('collapsed')
+        }
+
+        const media = []
+        extras?.forEach(({ name, format_type, content }) => {
+            if (['image', 'video'].includes(format_type)) {
+                media.push({ path: content, name, format_type })
+            }
+
+            if (format_type === 'html') {
+                resultBody.querySelector('.extraHTML').insertAdjacentHTML('beforeend', `<div>${content}</div>`)
+            }
+        })
+        mediaViewer.setup(resultBody, media)
+
+        // Add custom html from the pytest_html_results_table_html hook
+        tableHtml?.forEach((item) => {
+            resultBody.querySelector('td[class="extra"]').insertAdjacentHTML('beforeend', item)
+        })
+
+        return resultBody
+    },
+}
+
+module.exports = {
+    dom,
+    htmlToElements,
+    find,
+    findAll,
+}
+
+},{"./mediaviewer.js":6}],3:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const storageModule = require('./storage.js')
+
+const getFilteredSubSet = (filter) =>
+    manager.allData.tests.filter(({ result }) => filter.includes(result.toLowerCase()))
+
+const doInitFilter = () => {
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+}
+
+const doFilter = (type, show) => {
+    if (show) {
+        storageModule.showCategory(type)
+    } else {
+        storageModule.hideCategory(type)
+    }
+
+    const currentFilter = storageModule.getVisible()
+    const filteredSubset = getFilteredSubSet(currentFilter)
+    manager.setRender(filteredSubset)
+
+    const sortColumn = storageModule.getSort()
+    doSort(sortColumn, true)
+}
+
+module.exports = {
+    doFilter,
+    doInitFilter,
+}
+
+},{"./datamanager.js":1,"./sort.js":7,"./storage.js":8}],4:[function(require,module,exports){
+const { redraw, bindEvents, renderStatic } = require('./main.js')
+const { doInitFilter } = require('./filter.js')
+const { doInitSort } = require('./sort.js')
+const { manager } = require('./datamanager.js')
+const data = JSON.parse(document.getElementById('data-container').dataset.jsonblob)
+
+function init() {
+    manager.setManager(data)
+    doInitFilter()
+    doInitSort()
+    renderStatic()
+    redraw()
+    bindEvents()
+}
+
+init()
+
+},{"./datamanager.js":1,"./filter.js":3,"./main.js":5,"./sort.js":7}],5:[function(require,module,exports){
+const { dom, find, findAll } = require('./dom.js')
+const { manager } = require('./datamanager.js')
+const { doSort } = require('./sort.js')
+const { doFilter } = require('./filter.js')
+const {
+    getVisible,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    getSortDirection,
+    possibleFilters,
+} = require('./storage.js')
+
+const removeChildren = (node) => {
+    while (node.firstChild) {
+        node.removeChild(node.firstChild)
+    }
+}
+
+const renderStatic = () => {
+    const renderEnvironmentTable = () => {
+        const environment = manager.environment
+        const rows = Object.keys(environment).map((key) => dom.getStaticRow(key, environment[key]))
+        const table = document.getElementById('environment')
+        removeChildren(table)
+        rows.forEach((row) => table.appendChild(row))
+    }
+    renderEnvironmentTable()
+}
+
+const addItemToggleListener = (elem) => {
+    elem.addEventListener('click', ({ target }) => {
+        const id = target.parentElement.dataset.id
+        manager.toggleCollapsedItem(id)
+
+        const collapsedIds = getCollapsedIds()
+        if (collapsedIds.includes(id)) {
+            const updated = collapsedIds.filter((item) => item !== id)
+            setCollapsedIds(updated)
+        } else {
+            collapsedIds.push(id)
+            setCollapsedIds(collapsedIds)
+        }
+        redraw()
+    })
+}
+
+const renderContent = (tests) => {
+    const sortAttr = getSort(manager.initialSort)
+    const sortAsc = JSON.parse(getSortDirection())
+    const rows = tests.map(dom.getResultTBody)
+    const table = document.getElementById('results-table')
+    const tableHeader = document.getElementById('results-table-head')
+
+    const newTable = document.createElement('table')
+    newTable.id = 'results-table'
+
+    // remove all sorting classes and set the relevant
+    findAll('.sortable', tableHeader).forEach((elem) => elem.classList.remove('asc', 'desc'))
+    tableHeader.querySelector(`.sortable[data-column-type="${sortAttr}"]`)?.classList.add(sortAsc ? 'desc' : 'asc')
+    newTable.appendChild(tableHeader)
+
+    if (!rows.length) {
+        const emptyTable = document.getElementById('template_results-table__body--empty').content.cloneNode(true)
+        newTable.appendChild(emptyTable)
+    } else {
+        rows.forEach((row) => {
+            if (!!row) {
+                findAll('.collapsible td:not(.col-links', row).forEach(addItemToggleListener)
+                find('.logexpander', row).addEventListener('click',
+                    (evt) => evt.target.parentNode.classList.toggle('expanded'),
+                )
+                newTable.appendChild(row)
+            }
+        })
+    }
+
+    table.replaceWith(newTable)
+}
+
+const renderDerived = () => {
+    const currentFilter = getVisible()
+    possibleFilters.forEach((result) => {
+        const input = document.querySelector(`input[data-test-result="${result}"]`)
+        input.checked = currentFilter.includes(result)
+    })
+}
+
+const bindEvents = () => {
+    const filterColumn = (evt) => {
+        const { target: element } = evt
+        const { testResult } = element.dataset
+
+        doFilter(testResult, element.checked)
+        const collapsedIds = getCollapsedIds()
+        const updated = manager.renderData.tests.map((test) => {
+            return {
+                ...test,
+                collapsed: collapsedIds.includes(test.id),
+            }
+        })
+        manager.setRender(updated)
+        redraw()
+    }
+
+    const header = document.getElementById('environment-header')
+    header.addEventListener('click', () => {
+        const table = document.getElementById('environment')
+        table.classList.toggle('hidden')
+        header.classList.toggle('collapsed')
+    })
+
+    findAll('input[name="filter_checkbox"]').forEach((elem) => {
+        elem.addEventListener('click', filterColumn)
+    })
+
+    findAll('.sortable').forEach((elem) => {
+        elem.addEventListener('click', (evt) => {
+            const { target: element } = evt
+            const { columnType } = element.dataset
+            doSort(columnType)
+            redraw()
+        })
+    })
+
+    document.getElementById('show_all_details').addEventListener('click', () => {
+        manager.allCollapsed = false
+        setCollapsedIds([])
+        redraw()
+    })
+    document.getElementById('hide_all_details').addEventListener('click', () => {
+        manager.allCollapsed = true
+        const allIds = manager.renderData.tests.map((test) => test.id)
+        setCollapsedIds(allIds)
+        redraw()
+    })
+}
+
+const redraw = () => {
+    const { testSubset } = manager
+
+    renderContent(testSubset)
+    renderDerived()
+}
+
+module.exports = {
+    redraw,
+    bindEvents,
+    renderStatic,
+}
+
+},{"./datamanager.js":1,"./dom.js":2,"./filter.js":3,"./sort.js":7,"./storage.js":8}],6:[function(require,module,exports){
+class MediaViewer {
+    constructor(assets) {
+        this.assets = assets
+        this.index = 0
+    }
+
+    nextActive() {
+        this.index = this.index === this.assets.length - 1 ? 0 : this.index + 1
+        return [this.activeFile, this.index]
+    }
+
+    prevActive() {
+        this.index = this.index === 0 ? this.assets.length - 1 : this.index -1
+        return [this.activeFile, this.index]
+    }
+
+    get currentIndex() {
+        return this.index
+    }
+
+    get activeFile() {
+        return this.assets[this.index]
+    }
+}
+
+
+const setup = (resultBody, assets) => {
+    if (!assets.length) {
+        resultBody.querySelector('.media').classList.add('hidden')
+        return
+    }
+
+    const mediaViewer = new MediaViewer(assets)
+    const container = resultBody.querySelector('.media-container')
+    const leftArrow = resultBody.querySelector('.media-container__nav--left')
+    const rightArrow = resultBody.querySelector('.media-container__nav--right')
+    const mediaName = resultBody.querySelector('.media__name')
+    const counter = resultBody.querySelector('.media__counter')
+    const imageEl = resultBody.querySelector('img')
+    const sourceEl = resultBody.querySelector('source')
+    const videoEl = resultBody.querySelector('video')
+
+    const setImg = (media, index) => {
+        if (media?.format_type === 'image') {
+            imageEl.src = media.path
+
+            imageEl.classList.remove('hidden')
+            videoEl.classList.add('hidden')
+        } else if (media?.format_type === 'video') {
+            sourceEl.src = media.path
+
+            videoEl.classList.remove('hidden')
+            imageEl.classList.add('hidden')
+        }
+
+        mediaName.innerText = media?.name
+        counter.innerText = `${index + 1} / ${assets.length}`
+    }
+    setImg(mediaViewer.activeFile, mediaViewer.currentIndex)
+
+    const moveLeft = () => {
+        const [media, index] = mediaViewer.prevActive()
+        setImg(media, index)
+    }
+    const doRight = () => {
+        const [media, index] = mediaViewer.nextActive()
+        setImg(media, index)
+    }
+    const openImg = () => {
+        window.open(mediaViewer.activeFile.path, '_blank')
+    }
+    if (assets.length === 1) {
+        container.classList.add('media-container--fullscreen')
+    } else {
+        leftArrow.addEventListener('click', moveLeft)
+        rightArrow.addEventListener('click', doRight)
+    }
+    imageEl.addEventListener('click', openImg)
+}
+
+module.exports = {
+    setup,
+}
+
+},{}],7:[function(require,module,exports){
+const { manager } = require('./datamanager.js')
+const storageModule = require('./storage.js')
+
+const genericSort = (list, key, ascending, customOrder) => {
+    let sorted
+    if (customOrder) {
+        sorted = list.sort((a, b) => {
+            const aValue = a.result.toLowerCase()
+            const bValue = b.result.toLowerCase()
+
+            const aIndex = customOrder.findIndex((item) => item.toLowerCase() === aValue)
+            const bIndex = customOrder.findIndex((item) => item.toLowerCase() === bValue)
+
+            // Compare the indices to determine the sort order
+            return aIndex - bIndex
+        })
+    } else {
+        sorted = list.sort((a, b) => a[key] === b[key] ? 0 : a[key] > b[key] ? 1 : -1)
+    }
+
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const durationSort = (list, ascending) => {
+    const parseDuration = (duration) => {
+        if (duration.includes(':')) {
+            // If it's in the format "HH:mm:ss"
+            const [hours, minutes, seconds] = duration.split(':').map(Number)
+            return (hours * 3600 + minutes * 60 + seconds) * 1000
+        } else {
+            // If it's in the format "nnn ms"
+            return parseInt(duration)
+        }
+    }
+    const sorted = list.sort((a, b) => parseDuration(a['duration']) - parseDuration(b['duration']))
+    if (ascending) {
+        sorted.reverse()
+    }
+    return sorted
+}
+
+const doInitSort = () => {
+    const type = storageModule.getSort(manager.initialSort)
+    const ascending = storageModule.getSortDirection()
+    const list = manager.testSubset
+    const initialOrder = ['Error', 'Failed', 'Rerun', 'XFailed', 'XPassed', 'Skipped', 'Passed']
+
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    if (type?.toLowerCase() === 'original') {
+        manager.setRender(list)
+    } else {
+        let sortedList
+        switch (type) {
+        case 'duration':
+            sortedList = durationSort(list, ascending)
+            break
+        case 'result':
+            sortedList = genericSort(list, type, ascending, initialOrder)
+            break
+        default:
+            sortedList = genericSort(list, type, ascending)
+            break
+        }
+        manager.setRender(sortedList)
+    }
+}
+
+const doSort = (type, skipDirection) => {
+    const newSortType = storageModule.getSort(manager.initialSort) !== type
+    const currentAsc = storageModule.getSortDirection()
+    let ascending
+    if (skipDirection) {
+        ascending = currentAsc
+    } else {
+        ascending = newSortType ? false : !currentAsc
+    }
+    storageModule.setSort(type)
+    storageModule.setSortDirection(ascending)
+
+    const list = manager.testSubset
+    const sortedList = type === 'duration' ? durationSort(list, ascending) : genericSort(list, type, ascending)
+    manager.setRender(sortedList)
+}
+
+module.exports = {
+    doInitSort,
+    doSort,
+}
+
+},{"./datamanager.js":1,"./storage.js":8}],8:[function(require,module,exports){
+const possibleFilters = [
+    'passed',
+    'skipped',
+    'failed',
+    'error',
+    'xfailed',
+    'xpassed',
+    'rerun',
+]
+
+const getVisible = () => {
+    const url = new URL(window.location.href)
+    const settings = new URLSearchParams(url.search).get('visible')
+    const lower = (item) => {
+        const lowerItem = item.toLowerCase()
+        if (possibleFilters.includes(lowerItem)) {
+            return lowerItem
+        }
+        return null
+    }
+    return settings === null ?
+        possibleFilters :
+        [...new Set(settings?.split(',').map(lower).filter((item) => item))]
+}
+
+const hideCategory = (categoryToHide) => {
+    const url = new URL(window.location.href)
+    const visibleParams = new URLSearchParams(url.search).get('visible')
+    const currentVisible = visibleParams ? visibleParams.split(',') : [...possibleFilters]
+    const settings = [...new Set(currentVisible)].filter((f) => f !== categoryToHide).join(',')
+
+    url.searchParams.set('visible', settings)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const showCategory = (categoryToShow) => {
+    if (typeof window === 'undefined') {
+        return
+    }
+    const url = new URL(window.location.href)
+    const currentVisible = new URLSearchParams(url.search).get('visible')?.split(',').filter(Boolean) ||
+        [...possibleFilters]
+    const settings = [...new Set([categoryToShow, ...currentVisible])]
+    const noFilter = possibleFilters.length === settings.length || !settings.length
+
+    noFilter ? url.searchParams.delete('visible') : url.searchParams.set('visible', settings.join(','))
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getSort = (initialSort) => {
+    const url = new URL(window.location.href)
+    let sort = new URLSearchParams(url.search).get('sort')
+    if (!sort) {
+        sort = initialSort || 'result'
+    }
+    return sort
+}
+
+const setSort = (type) => {
+    const url = new URL(window.location.href)
+    url.searchParams.set('sort', type)
+    window.history.pushState({}, null, unescape(url.href))
+}
+
+const getCollapsedCategory = (renderCollapsed) => {
+    let categories
+    if (typeof window !== 'undefined') {
+        const url = new URL(window.location.href)
+        const collapsedItems = new URLSearchParams(url.search).get('collapsed')
+        switch (true) {
+        case !renderCollapsed && collapsedItems === null:
+            categories = ['passed']
+            break
+        case collapsedItems?.length === 0 || /^["']{2}$/.test(collapsedItems):
+            categories = []
+            break
+        case /^all$/.test(collapsedItems) || collapsedItems === null && /^all$/.test(renderCollapsed):
+            categories = [...possibleFilters]
+            break
+        default:
+            categories = collapsedItems?.split(',').map((item) => item.toLowerCase()) || renderCollapsed
+            break
+        }
+    } else {
+        categories = []
+    }
+    return categories
+}
+
+const getSortDirection = () => JSON.parse(sessionStorage.getItem('sortAsc')) || false
+const setSortDirection = (ascending) => sessionStorage.setItem('sortAsc', ascending)
+
+const getCollapsedIds = () => JSON.parse(sessionStorage.getItem('collapsedIds')) || []
+const setCollapsedIds = (list) => sessionStorage.setItem('collapsedIds', JSON.stringify(list))
+
+module.exports = {
+    getVisible,
+    hideCategory,
+    showCategory,
+    getCollapsedIds,
+    setCollapsedIds,
+    getSort,
+    setSort,
+    getSortDirection,
+    setSortDirection,
+    getCollapsedCategory,
+    possibleFilters,
+}
+
+},{}]},{},[4]);
+    </script>
+  </footer>
+  </body>
+</html>

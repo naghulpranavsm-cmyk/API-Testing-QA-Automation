@@ -1,0 +1,850 @@
+{
+ "info": {
+  "name": "E-commerce API",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "Authentication",
+   "item": [
+    {
+     "name": "Admin login",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/auth/login",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\":\"{{admin_email}}\",\"password\":\"{{admin_password}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });",
+         "pm.test('has access_token', () => pm.expect(b.data).to.have.property('access_token'));",
+         "if (b.data) pm.environment.set('access_token', b.data.access_token);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Register",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/auth/register",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\":\"PM User\",\"email\":\"pm{{$timestamp}}{{$randomInt}}@example.com\",\"password\":\"{{user_password}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });",
+         "pm.test('has id', () => pm.expect(b.data).to.have.property('id'));",
+         "pm.test('has email', () => pm.expect(b.data).to.have.property('email'));",
+         "if (b.data) pm.environment.set('registered_email', b.data.email);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Profile",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/auth/profile",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });",
+         "pm.test('has role', () => pm.expect(b.data).to.have.property('role'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "NEG wrong password",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/auth/login",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "noauth"
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"email\":\"{{registered_email}}\",\"password\":\"wrong-value\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 401', () => pm.response.to.have.status(401));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "NEG no token",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/auth/profile",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 401', () => pm.response.to.have.status(401));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Users",
+   "item": [
+    {
+     "name": "Create user",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/users",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\":\"PM User\",\"email\":\"pm{{$timestamp}}{{$randomInt}}@example.com\",\"password\":\"{{user_password}}\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });",
+         "pm.test('has id', () => pm.expect(b.data).to.have.property('id'));",
+         "if (b.data) pm.environment.set('user_id', b.data.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "List users",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/users",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Get user",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/users/{{user_id}}",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });",
+         "pm.test('has email', () => pm.expect(b.data).to.have.property('email'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Update user",
+     "request": {
+      "method": "PUT",
+      "url": "{{base_url}}/api/users/{{user_id}}",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\":\"New\",\"email\":\"new{{$timestamp}}{{$randomInt}}@example.com\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "NEG invalid id",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/users/abc",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Products",
+   "item": [
+    {
+     "name": "Create product",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/products",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\":\"Mouse\",\"price\":250,\"stock\":10}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });",
+         "pm.test('has id', () => pm.expect(b.data).to.have.property('id'));",
+         "pm.test('has stock', () => pm.expect(b.data).to.have.property('stock'));",
+         "if (b.data) pm.environment.set('product_id', b.data.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "List products",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/products",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Get product",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/products/{{product_id}}",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });",
+         "pm.test('has price', () => pm.expect(b.data).to.have.property('price'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Update product",
+     "request": {
+      "method": "PUT",
+      "url": "{{base_url}}/api/products/{{product_id}}",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\":\"Mouse\",\"price\":250,\"stock\":10}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "NEG negative price",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/products",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"name\":\"X\",\"price\":-1,\"stock\":1}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Orders",
+   "item": [
+    {
+     "name": "Create order",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/orders",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"product_id\":{{product_id}},\"quantity\":1}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 201', () => pm.response.to.have.status(201));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });",
+         "pm.test('has total', () => pm.expect(b.data).to.have.property('total'));",
+         "if (b.data) pm.environment.set('order_id', b.data.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "List orders",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/orders",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Get order",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/orders/{{order_id}}",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });",
+         "pm.test('has status', () => pm.expect(b.data).to.have.property('status'));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Cancel order",
+     "request": {
+      "method": "PUT",
+      "url": "{{base_url}}/api/orders/{{order_id}}",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"status\":\"cancelled\"}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "NEG zero quantity",
+     "request": {
+      "method": "POST",
+      "url": "{{base_url}}/api/orders",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\"product_id\":{{product_id}},\"quantity\":0}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 422', () => pm.response.to.have.status(422));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cleanup",
+   "item": [
+    {
+     "name": "Delete order",
+     "request": {
+      "method": "DELETE",
+      "url": "{{base_url}}/api/orders/{{order_id}}",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Delete product",
+     "request": {
+      "method": "DELETE",
+      "url": "{{base_url}}/api/products/{{product_id}}",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Delete user",
+     "request": {
+      "method": "DELETE",
+      "url": "{{base_url}}/api/users/{{user_id}}",
+      "header": [],
+      "auth": {
+       "type": "bearer",
+       "bearer": [
+        {
+         "key": "token",
+         "value": "{{access_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 200', () => pm.response.to.have.status(200));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(true); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "NEG deleted product",
+     "request": {
+      "method": "GET",
+      "url": "{{base_url}}/api/products/{{product_id}}",
+      "header": [],
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('status 404', () => pm.response.to.have.status(404));",
+         "pm.test('under 2000 ms', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+         "const b = pm.response.json();",
+         "pm.test('envelope', () => { pm.expect(b.success).to.eql(false); pm.expect(b.message).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
